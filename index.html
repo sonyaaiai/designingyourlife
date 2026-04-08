@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Designing Your Life - 設計你的藍圖</title>
+    
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 載入 React & ReactDOM (使用生產環境版本) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- 載入 Babel 讓瀏覽器可以直接解析 JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- 載入 html2pdf.js 用於產生 PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* 基本字型優化，讓 PDF 產出時文字更加圓滑專業 */
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background-color: #f1f5f9;
+        }
+        /* 隱藏預設捲軸，讓畫面更乾淨 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- React 應用程式的掛載點 -->
+    <div id="root"></div>
+
+    <!-- 我們的 React 程式碼寫在這裡 -->
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // ==========================================
+        // 1. 圖示系統 (純 React SVG 元件)
+        // ==========================================
+        const Icon = ({ className = "w-6 h-6", children }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+
+        const Compass = (props) => <Icon {...props}><circle cx="12" cy="12" r="10" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></Icon>;
+        const Battery = (props) => <Icon {...props}><rect width="16" height="10" x="2" y="7" rx="2" ry="2" /><line x1="22" x2="22" y1="11" y2="13" /></Icon>;
+        const Briefcase = (props) => <Icon {...props}><rect width="20" height="14" x="2" y="7" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></Icon>;
+        const Heart = (props) => <Icon {...props}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></Icon>;
+        const Gamepad2 = (props) => <Icon {...props}><line x1="6" x2="10" y1="12" y2="12" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="15" x2="15.01" y1="13" y2="13" /><line x1="18" x2="18.01" y1="11" y2="11" /><rect width="20" height="12" x="2" y="6" rx="2" /></Icon>;
+        const MapIcon = (props) => <Icon {...props}><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" x2="9" y1="3" y2="18" /><line x1="15" x2="15" y1="6" y2="21" /></Icon>;
+        const Sparkles = (props) => <Icon {...props}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /><path d="M5 3v4" /><path d="M19 17v4" /><path d="M3 5h4" /><path d="M17 19h4" /></Icon>;
+        const Printer = (props) => <Icon {...props}><polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect width="12" height="8" x="6" y="14" /></Icon>;
+        const MessageCircle = (props) => <Icon {...props}><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z" /></Icon>;
+        const Lightbulb = (props) => <Icon {...props}><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></Icon>;
+        const Star = (props) => <Icon {...props}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></Icon>;
+        const Clock = (props) => <Icon {...props}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></Icon>;
+        const Anchor = (props) => <Icon {...props}><circle cx="12" cy="5" r="3" /><line x1="12" x2="12" y1="8" y2="22" /><line x1="5" x2="19" y1="12" y2="12" /><path d="M2 15c0 5.5 4.5 10 10 10s10-4.5 10-10" /></Icon>;
+        const Target = (props) => <Icon {...props}><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></Icon>;
+        const AlertTriangle = (props) => <Icon {...props}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><path d="M12 9v4" /><path d="M12 17h.01" /></Icon>;
+        const User = (props) => <Icon {...props}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></Icon>;
+        const Download = (props) => <Icon {...props}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></Icon>;
+
+
+        // ==========================================
+        // 2. 主應用程式組件
+        // ==========================================
+        function LifeDesignApp() {
+            const [userInfo, setUserInfo] = useState({ name: '', date: new Date().toLocaleDateString() });
+            const [isExporting, setIsExporting] = useState(false);
+            const [exportError, setExportError] = useState(false);
+            const [dashboard, setDashboard] = useState({ health: 60, work: 40, play: 30, love: 70 });
+            const [compass, setCompass] = useState({ workView: '', lifeView: '', alignment: '' });
+            const [goodTime, setGoodTime] = useState([
+                { activity: '', energy: 50, engagement: 50 },
+                { activity: '', energy: 50, engagement: 50 }
+            ]);
+            const [odyssey, setOdyssey] = useState({
+                path1: { text: '', resources: 3, confidence: 3, like: 3, coherence: 3 },
+                path2: { text: '', resources: 3, confidence: 3, like: 3, coherence: 3 },
+                path3: { text: '', resources: 3, confidence: 3, like: 3, coherence: 3 }
+            });
+            const [action, setAction] = useState({ type: 'conversation', detail: '', takeaways: '' });
+
+            const handleDownloadPDF = async () => {
+                setIsExporting(true);
+                setExportError(false);
+
+                // 備份目前的捲動位置，並強制回到頂部 (避免截圖到一半)
+                const originalScrollY = window.scrollY;
+                window.scrollTo(0, 0);
+
+                // 給予 React 重新排版與瀏覽器繪製的緩衝時間
+                await new Promise(resolve => setTimeout(resolve, 800));
+
+                try {
+                    const element = document.getElementById('report-container');
+                    
+                    // 取得被鎖定為 1000px 後的精準寬高
+                    const targetWidth = element.offsetWidth;
+                    const targetHeight = element.offsetHeight;
+
+                    const opt = {
+                        margin:       0,
+                        filename:     `${userInfo.name || '來訪者'}_職涯生命設計報告.pdf`,
+                        image:        { type: 'jpeg', quality: 1 },
+                        pagebreak:    { mode: 'avoid-all' }, // 絕對禁止自動切頁
+                        html2canvas:  { 
+                            scale: 2, 
+                            useCORS: true, 
+                            scrollY: 0,
+                            scrollX: 0,
+                            windowWidth: targetWidth // 強制以 1000px 的視角來截圖，忽略手機或小視窗的干擾
+                        },
+                        jsPDF: { 
+                            unit: 'px', 
+                            format: [targetWidth, targetHeight], // 畫布長寬 1:1 對齊
+                            orientation: 'portrait' 
+                        }
+                    };
+
+                    await window.html2pdf().set(opt).from(element).save();
+
+                } catch (err) {
+                    console.error('PDF 匯出失敗:', err);
+                    setExportError(true);
+                    alert("PDF 產生失敗，請確保有穩定的網路連線，或更換瀏覽器重試。");
+                } finally {
+                    // 恢復正常模式
+                    setIsExporting(false);
+                    setTimeout(() => window.scrollTo(0, originalScrollY), 100);
+                }
+            };
+
+            return (
+                <div 
+                    className={`font-sans transition-all ${isExporting ? 'bg-white' : 'min-h-screen flex flex-col items-center'}`}
+                    style={isExporting ? { width: '1000px', margin: '0 auto' } : { width: '100%' }}
+                >
+                    {/* 頂部導航列 (匯出時完全消失) */}
+                    {!isExporting && (
+                        <div className="fixed top-0 w-full bg-slate-900 text-white p-3 z-50 flex justify-between items-center shadow-lg">
+                            <div className="flex items-center gap-2 px-4">
+                                <Target className="w-5 h-5 text-yellow-400" />
+                                <span className="font-bold tracking-wider hidden sm:inline">Designing Your Life</span>
+                            </div>
+                            <div className="flex flex-col items-end gap-1 px-4">
+                                <button 
+                                    onClick={handleDownloadPDF}
+                                    disabled={isExporting}
+                                    className={`px-4 py-3 rounded-lg font-bold flex items-center gap-2 shadow-md
+                                    ${exportError ? 'bg-red-500 text-white' : 'bg-yellow-500 hover:bg-yellow-400 text-slate-900'}
+                                    disabled:opacity-80 disabled:cursor-wait`}
+                                >
+                                    {isExporting ? (
+                                        <><Download className="w-5 h-5 animate-bounce" /> 產生完美報告中...</>
+                                    ) : exportError ? (
+                                        <><AlertTriangle className="w-5 h-5" /> 匯出失敗，請重試</>
+                                    ) : (
+                                        <><Printer className="w-5 h-5" /> 下載單頁 PDF 報告</>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 主要內容區塊 */}
+                    <div 
+                        id="report-container" 
+                        className={`bg-white ${isExporting ? 'w-[1000px] pb-12' : 'w-full max-w-4xl pt-20 pb-20 mt-4 shadow-xl rounded-xl overflow-hidden'}`}
+                        style={isExporting ? { width: '1000px' } : {}}
+                    >
+                        
+                        {/* Header */}
+                        <header className="bg-gradient-to-br from-indigo-700 via-blue-600 to-cyan-500 text-white pt-12 pb-10 px-10">
+                            <div className="flex items-center gap-3 mb-6">
+                                <Compass className="w-10 h-10 text-yellow-300" />
+                                <h1 className="text-4xl font-extrabold tracking-tight">Designing Your Life</h1>
+                            </div>
+                            
+                            {!isExporting && (
+                                <div className="bg-white/10 backdrop-blur-sm p-5 rounded-xl border border-white/20 mb-6">
+                                    <p className="text-blue-50 text-[15px] flex items-start gap-3">
+                                        <MessageCircle className="w-6 h-6 shrink-0 text-yellow-300" />
+                                        <span className="leading-relaxed">
+                                            「哈囉！我是你的諮詢師。本表單根據《做自己的生命設計師》一書延伸設計，僅作為自我盤點 / 記錄，以及職涯諮詢前夕的『設計草圖』使用，歡迎下載你的草圖 PDF 檔案！」
+                                        </span>
+                                    </p>
+                                </div>
+                            )}
+
+                            <div className="flex gap-8 bg-white/10 p-4 rounded-xl items-center w-max border border-white/20">
+                                <div className="flex items-center gap-3">
+                                    <User className="w-5 h-5 opacity-80 text-yellow-300" />
+                                    {isExporting ? (
+                                        <span className="font-bold text-lg border-b border-white/40 pb-0.5 min-w-[120px]">
+                                            {userInfo.name || '未填寫姓名'}
+                                        </span>
+                                    ) : (
+                                        <input 
+                                            type="text" 
+                                            placeholder="請輸入您的姓名" 
+                                            className="bg-transparent border-b border-white/30 text-white placeholder:text-white/50 focus:outline-none focus:border-yellow-300 text-lg w-40"
+                                            value={userInfo.name}
+                                            onChange={(e) => setUserInfo({...userInfo, name: e.target.value})}
+                                        />
+                                    )}
+                                </div>
+                                <div className="flex items-center gap-3 border-l border-white/30 pl-8">
+                                    <Clock className="w-5 h-5 opacity-80 text-yellow-300" />
+                                    <span className="text-lg font-medium">{userInfo.date}</span>
+                                </div>
+                            </div>
+                        </header>
+
+                        <main className={`px-10 py-8 space-y-8 ${isExporting ? '' : 'bg-slate-50'}`}>
+                            
+                            {/* Section 1: Dashboard */}
+                            <section className={`rounded-xl p-8 ${isExporting ? 'bg-white border-2 border-slate-100' : 'bg-white shadow-sm border border-slate-200'}`}>
+                                <SectionHeader icon={<Battery className="text-emerald-500" />} title="1. 生命能量儀表板" subtitle="釐清現狀" />
+                                
+                                {!isExporting && <CounselorNote text="拖曳滑桿，誠實評估你目前的狀態。如果工作分數低，看看是不是『遊戲』或『健康』也沒電了？" />}
+
+                                <div className="grid grid-cols-2 gap-x-16 gap-y-8 mt-4">
+                                    <DashboardSlider isExporting={isExporting} icon={<Heart className="text-red-500" />} label="健康" value={dashboard.health} color="bg-red-500" onChange={(v) => setDashboard({...dashboard, health: v})} />
+                                    <DashboardSlider isExporting={isExporting} icon={<Briefcase className="text-blue-500" />} label="工作" value={dashboard.work} color="bg-blue-500" onChange={(v) => setDashboard({...dashboard, work: v})} />
+                                    <DashboardSlider isExporting={isExporting} icon={<Gamepad2 className="text-purple-500" />} label="遊戲" value={dashboard.play} color="bg-purple-500" onChange={(v) => setDashboard({...dashboard, play: v})} />
+                                    <DashboardSlider isExporting={isExporting} icon={<Heart className="text-pink-500 fill-pink-500" />} label="愛" value={dashboard.love} color="bg-pink-500" onChange={(v) => setDashboard({...dashboard, love: v})} />
+                                </div>
+
+                                {!isExporting && (
+                                    <div className="mt-8 bg-amber-50 border border-amber-200 p-4 rounded-xl flex gap-3">
+                                        <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0 mt-0.5" />
+                                        <p className="text-[15px] text-slate-700">
+                                            <strong>小心「重力問題」！</strong> 無法改變的事實就是重力，請接受它，並把精力轉向<strong>你可以改變</strong>的地方。
+                                        </p>
+                                    </div>
+                                )}
+                            </section>
+
+                            {/* Section 2: Life Compass */}
+                            <section className={`rounded-xl p-8 ${isExporting ? 'bg-white border-2 border-slate-100' : 'bg-white shadow-sm border border-slate-200'}`}>
+                                <SectionHeader icon={<Compass className="text-blue-500" />} title="2. 人生羅盤" subtitle="找到北極星" />
+                                {!isExporting && <CounselorNote text="寫下工作觀與人生觀，看看它們在哪裡打架，又在哪裡互補。" />}
+
+                                <div className="grid grid-cols-2 gap-8 mb-6">
+                                    <TextInput isExporting={isExporting} label="A. 我的工作觀" value={compass.workView} onChange={(v) => setCompass({...compass, workView: v})} placeholder="工作對你來說是什麼？" />
+                                    <TextInput isExporting={isExporting} label="B. 我的人生觀" value={compass.lifeView} onChange={(v) => setCompass({...compass, lifeView: v})} placeholder="生命的意義是什麼？" />
+                                </div>
+                                <div className={`${isExporting ? 'pt-2' : 'bg-indigo-50/50 p-4 rounded-xl border border-indigo-100'}`}>
+                                    <TextInput isExporting={isExporting} label={<span className="flex items-center gap-2"><Anchor className="w-5 h-5 text-indigo-500" /> C. 羅盤對齊檢驗</span>} value={compass.alignment} onChange={(v) => setCompass({...compass, alignment: v})} placeholder="這兩者有互相支持嗎？還是有衝突？" />
+                                </div>
+                            </section>
+
+                            {/* Section 3: Good Time Journal */}
+                            <section className={`rounded-xl p-8 ${isExporting ? 'bg-white border-2 border-slate-100' : 'bg-white shadow-sm border border-slate-200'}`}>
+                                <SectionHeader icon={<Clock className="text-amber-500" />} title="3. 好時光日誌" subtitle="追蹤心流" />
+                                {!isExporting && <CounselorNote text="回想過去一週，有哪兩件事情讓你特別投入，或是做完充滿能量？" />}
+
+                                <div className="space-y-6">
+                                    {goodTime.map((item, index) => (
+                                        <div key={index} className={`rounded-xl p-6 ${isExporting ? 'border border-amber-200 bg-amber-50/30' : 'border border-amber-100 bg-amber-50/50'}`}>
+                                            <div className="mb-6">
+                                                {isExporting ? (
+                                                    <div className="font-bold text-xl text-amber-900 border-b border-amber-200 pb-2 flex items-center gap-2">
+                                                        <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-sm break-keep">活動 {index + 1}</span>
+                                                        <span className="break-words">{item.activity || <span className="text-amber-900/40 italic text-base font-normal">未填寫活動</span>}</span>
+                                                    </div>
+                                                ) : (
+                                                    <input 
+                                                        type="text" 
+                                                        className="w-full font-bold text-lg bg-transparent border-b border-amber-200 focus:border-amber-500 focus:outline-none pb-1" 
+                                                        placeholder={`請輸入活動 ${index + 1} (例如：和客戶進行深度對談)`}
+                                                        value={item.activity}
+                                                        onChange={(e) => { const newGT = [...goodTime]; newGT[index].activity = e.target.value; setGoodTime(newGT); }}
+                                                    />
+                                                )}
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-12">
+                                                <DashboardSlider isExporting={isExporting} icon={<Target className="w-5 h-5 text-amber-600"/>} label="投入程度 (心流)" value={item.engagement} color="bg-amber-400" onChange={(v) => { const newGT = [...goodTime]; newGT[index].engagement = v; setGoodTime(newGT); }} />
+                                                <DashboardSlider isExporting={isExporting} icon={<Battery className="w-5 h-5 text-emerald-600"/>} label="能量變化" value={item.energy} color="bg-emerald-400" onChange={(v) => { const newGT = [...goodTime]; newGT[index].energy = v; setGoodTime(newGT); }} />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+
+                            {/* Section 4: Odyssey Plan */}
+                            <section className={`rounded-xl p-8 ${isExporting ? 'bg-white border-2 border-slate-100' : 'bg-white shadow-sm border border-slate-200'}`}>
+                                <SectionHeader icon={<MapIcon className="text-purple-600" />} title="4. 奧德賽計畫" subtitle="未來五年的三種可能" />
+                                {!isExporting && <CounselorNote text="強迫大腦想出三個完全不同的未來五年。別擔心可不可行，盡情發揮想像力！" />}
+
+                                <div className="grid grid-cols-3 gap-6">
+                                    <OdysseyCard isExporting={isExporting} title="路線 A：現狀優化" subtitle="繼續做現在的事，但加入改變。" pathData={odyssey.path1} colorTheme="blue" onChange={(data) => setOdyssey({...odyssey, path1: data})} />
+                                    <OdysseyCard isExporting={isExporting} title="路線 B：平行轉移" subtitle="如果路線A突然消失了？" pathData={odyssey.path2} colorTheme="green" onChange={(data) => setOdyssey({...odyssey, path2: data})} />
+                                    <OdysseyCard isExporting={isExporting} title="路線 C：大膽狂想" subtitle="如果不用擔心錢或別人看法？" pathData={odyssey.path3} colorTheme="amber" onChange={(data) => setOdyssey({...odyssey, path3: data})} />
+                                </div>
+                            </section>
+
+                            {/* Section 5: Prototyping Action */}
+                            <section className={`rounded-xl p-8 ${isExporting ? 'bg-white border-2 border-slate-200 text-slate-800' : 'bg-slate-900 shadow-md text-white'}`}>
+                                <SectionHeader 
+                                    icon={<Lightbulb className={isExporting ? "text-amber-500" : "text-yellow-400"} />} 
+                                    title="5. 打造原型 (下一步)" 
+                                    isDark={!isExporting}
+                                />
+                                
+                                {!isExporting && <CounselorNote text="挑選一條路線，設計一個『低風險』的原型測試。你要找誰聊聊？" isDark />}
+
+                                <div className={`${isExporting ? 'bg-white' : 'bg-white/10 border border-white/20'} p-6 rounded-xl`}>
+                                    
+                                    {isExporting ? (
+                                        <div className="font-bold text-xl text-slate-800 flex items-center gap-2 mb-6 pb-3 border-b border-slate-200">
+                                            {action.type === 'conversation' ? '🗣️ 我們的下一步：原型對話 (找人聊)' : '🚀 我們的下一步：原型體驗 (試做看看)'}
+                                        </div>
+                                    ) : (
+                                        <div className="flex gap-8 mb-6 border-b border-white/20 pb-4">
+                                            <label className={`font-bold flex items-center gap-2 cursor-pointer ${action.type === 'conversation' ? 'text-yellow-300' : 'opacity-50 hover:opacity-80'}`}>
+                                                <input type="radio" className="w-4 h-4 accent-yellow-400" checked={action.type === 'conversation'} onChange={() => setAction({...action, type: 'conversation'})} />
+                                                🗣️ 原型對話 (找人聊)
+                                            </label>
+                                            <label className={`font-bold flex items-center gap-2 cursor-pointer ${action.type === 'experience' ? 'text-yellow-300' : 'opacity-50 hover:opacity-80'}`}>
+                                                <input type="radio" className="w-4 h-4 accent-yellow-400" checked={action.type === 'experience'} onChange={() => setAction({...action, type: 'experience'})} />
+                                                🚀 原型體驗 (試做看看)
+                                            </label>
+                                        </div>
+                                    )}
+
+                                    <div className="space-y-6">
+                                        <TextInput 
+                                            isExporting={isExporting} 
+                                            label={action.type === 'conversation' ? '你要約誰？想問他什麼？' : '你要用什麼最小成本體驗？'} 
+                                            value={action.detail} 
+                                            onChange={(v) => setAction({...action, detail: v})} 
+                                            darkTheme={!isExporting}
+                                        />
+                                        
+                                        <div className={`rounded-xl ${isExporting ? 'bg-amber-50/50 border border-amber-200 p-5 mt-8' : 'bg-yellow-500/10 border border-yellow-500/30 p-5 mt-6'}`}>
+                                            <TextInput 
+                                                isExporting={isExporting} 
+                                                label={<span className="flex items-center gap-2 text-lg"><Sparkles className="w-5 h-5" /> 填寫完以上問題是否有什麼新發現或體悟呢？</span>} 
+                                                value={action.takeaways} 
+                                                onChange={(v) => setAction({...action, takeaways: v})} 
+                                                darkTheme={!isExporting}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                        </main>
+                    </div>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // 3. 子組件區域
+        // ==========================================
+
+        function SectionHeader({ icon, title, subtitle, isDark = false }) {
+            return (
+                <div className={`flex items-end gap-3 mb-6 border-b pb-4 ${isDark ? 'border-white/20 text-white' : 'border-slate-200 text-slate-800'}`}>
+                    <div className="w-8 h-8 flex items-center justify-center shrink-0">{icon}</div>
+                    <div className="flex-grow">
+                        <h2 className="text-2xl font-bold">{title}</h2>
+                    </div>
+                    {subtitle && <span className="text-[15px] mb-1 text-slate-500 font-medium">{subtitle}</span>}
+                </div>
+            );
+        }
+
+        function CounselorNote({ text, isDark = false }) {
+            return (
+                <div className={`p-4 rounded-xl mb-6 text-[15px] flex gap-3 ${isDark ? 'bg-blue-900/40 text-blue-200' : 'bg-blue-50 text-blue-800'}`}>
+                    <MessageCircle className={`w-6 h-6 shrink-0 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+                    <div className="leading-relaxed"><strong>諮詢師引導：</strong> {text}</div>
+                </div>
+            );
+        }
+
+        function TextInput({ label, value, onChange, placeholder, isExporting, darkTheme = false }) {
+            return (
+                <div className="w-full">
+                    <label className={`block font-bold mb-2 text-[15px] ${darkTheme ? 'text-blue-200' : 'text-slate-700'}`}>{label}</label>
+                    {isExporting ? (
+                        <div className={`w-full px-4 py-3 rounded-xl border whitespace-pre-wrap break-words leading-relaxed text-[15px]
+                            ${darkTheme ? 'border-slate-300 bg-slate-50 text-slate-800' : 'border-slate-200 bg-slate-50 text-slate-800'}`}>
+                            {value || <span className="text-slate-400 italic font-light">尚未填寫</span>}
+                        </div>
+                    ) : (
+                        <textarea 
+                            className={`w-full p-4 rounded-xl border focus:ring-2 resize-none transition-all text-[15px]
+                                ${darkTheme ? 'border-transparent bg-white/10 text-white placeholder-white/30 focus:bg-white/20 focus:ring-yellow-400' 
+                                            : 'border-slate-200 bg-white focus:ring-blue-400'}`} 
+                            rows="3" 
+                            placeholder={placeholder}
+                            value={value} 
+                            onChange={(e) => onChange(e.target.value)}
+                        ></textarea>
+                    )}
+                </div>
+            );
+        }
+
+        function DashboardSlider({ icon, label, value, color, onChange, isExporting }) {
+            return (
+                <div className="space-y-3">
+                    <div className="flex justify-between items-center font-medium">
+                        <span className="flex items-center gap-2 text-slate-700">{icon} {label}</span>
+                        <span className="text-[15px] bg-slate-100 px-2.5 py-1 rounded-md font-bold">{value}%</span>
+                    </div>
+                    {!isExporting && (
+                        <input 
+                            type="range" min="0" max="100" value={value}
+                            onChange={(e) => onChange(parseInt(e.target.value))}
+                            className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+                        />
+                    )}
+                    <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200">
+                        <div className={`h-full ${color}`} style={{ width: `${value}%` }}></div>
+                    </div>
+                </div>
+            );
+        }
+
+        function OdysseyCard({ title, subtitle, pathData, colorTheme, onChange, isExporting }) {
+            const colors = {
+                blue: isExporting ? "border-blue-200 bg-blue-50" : "border-blue-200 bg-blue-50/40",
+                green: isExporting ? "border-emerald-200 bg-emerald-50" : "border-emerald-200 bg-emerald-50/40",
+                amber: isExporting ? "border-amber-200 bg-amber-50" : "border-amber-200 bg-amber-50/40",
+            };
+
+            const updateField = (field, val) => onChange({ ...pathData, [field]: val });
+
+            return (
+                <div className={`border-2 rounded-xl p-5 flex flex-col h-full ${colors[colorTheme]}`}>
+                    <h3 className="font-bold text-lg text-slate-800 mb-1">{title}</h3>
+                    <p className="text-[13px] text-slate-600 mb-4 h-8">{subtitle}</p>
+                    
+                    {isExporting ? (
+                        <div className="w-full mb-5 p-4 rounded-lg border border-slate-200 bg-white whitespace-pre-wrap break-words text-[14px] text-slate-800 leading-relaxed shadow-sm">
+                            {pathData.text || <span className="text-slate-400 italic">尚未規劃此路線</span>}
+                        </div>
+                    ) : (
+                        <textarea
+                            className="w-full h-32 mb-4 p-4 rounded-lg border border-slate-200 bg-white/90 focus:bg-white focus:ring-2 resize-none shadow-inner text-[14px]"
+                            placeholder="寫下這個版本的規劃..."
+                            value={pathData.text}
+                            onChange={(e) => updateField('text', e.target.value)}
+                        ></textarea>
+                    )}
+
+                    <div className={`space-y-3 mt-auto rounded-xl border border-slate-200/60 ${isExporting ? 'bg-white p-4' : 'bg-white/60 p-4'}`}>
+                        <MiniStarRating isExporting={isExporting} label="資源充沛度" value={pathData.resources} onChange={(v) => updateField('resources', v)} />
+                        <MiniStarRating isExporting={isExporting} label="我的自信度" value={pathData.confidence} onChange={(v) => updateField('confidence', v)} />
+                        <MiniStarRating isExporting={isExporting} label="我喜歡程度" value={pathData.like} onChange={(v) => updateField('like', v)} />
+                        <MiniStarRating isExporting={isExporting} label="價值一致性" value={pathData.coherence} onChange={(v) => updateField('coherence', v)} />
+                    </div>
+                </div>
+            );
+        }
+
+        function MiniStarRating({ label, value, onChange, isExporting }) {
+            return (
+                <div className="flex justify-between items-center text-[13px]">
+                    <span className="text-slate-700 font-bold">{label}</span>
+                    <div className="flex gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                                key={star}
+                                onClick={() => !isExporting && onChange(star)}
+                                disabled={isExporting}
+                                className="focus:outline-none disabled:cursor-default"
+                            >
+                                <Star className={`w-4 h-4 ${star <= value ? 'fill-yellow-400 text-yellow-500' : 'text-slate-300'}`} />
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // 4. 掛載應用程式
+        // ==========================================
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<LifeDesignApp />);
+
+    </script>
+</body>
+</html>
